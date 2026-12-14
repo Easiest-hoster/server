@@ -7,7 +7,7 @@ export default {
     const [clientSocket, serverSocket] = Object.values(new WebSocketPair());
     serverSocket.accept();
 
-    const targetResp = await fetch("http://51.222.8.7:50938", {
+    const targetResp = await fetch("http://51.222.8.7:26139", {
       headers: { Upgrade: "websocket" },
     });
 
