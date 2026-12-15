@@ -9,10 +9,15 @@ const server = http.createServer((req, res) => {
   res.end("Wasmer WebSocket Proxy Active");
 });
 
-const wss = new WebSocket.Server({ server });
+const wss = new WebSocket.Server({
+  server,
+  perMessageDeflate: false,
+});
 
 wss.on("connection", (client) => {
-  const target = new WebSocket(TARGET);
+  const target = new WebSocket(TARGET, {
+    perMessageDeflate: false,
+  });
 
   target.on("open", () => {
     client.on("message", (data, isBinary) => {
@@ -28,16 +33,19 @@ wss.on("connection", (client) => {
     });
   });
 
-  client.on("close", () => target.close());
-  target.on("close", () => client.close());
-  client.on("error", (err) => {
-    console.error("Client socket error:", err.message);
-    target.close();
-  });
-  target.on("error", (err) => {
-    console.error("FreeMcServer connection error:", err.message);
-    client.close();
-  });
+  const cleanup = () => {
+    if (client.readyState === WebSocket.OPEN || client.readyState === WebSocket.CONNECTING) {
+      client.close();
+    }
+    if (target.readyState === WebSocket.OPEN || target.readyState === WebSocket.CONNECTING) {
+      target.close();
+    }
+  };
+
+  client.on("close", cleanup);
+  target.on("close", cleanup);
+  client.on("error", cleanup);
+  target.on("error", cleanup);
 });
 
 server.listen(PORT, "0.0.0.0", () => {
