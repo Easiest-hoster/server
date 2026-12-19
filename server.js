@@ -1,7 +1,7 @@
 const http = require("http");
 const WebSocket = require("ws");
 
-const TARGET = "ws://51.222.8.7:26139";
+const TARGET = "ws://51.222.8.7:29105";
 const PORT = process.env.PORT || 8080;
 
 const server = http.createServer((req, res) => {
